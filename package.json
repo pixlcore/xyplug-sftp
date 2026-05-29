@@ -1,0 +1,37 @@
+{
+	"name": "@pixlcore/xyplug-sftp",
+	"version": "1.0.0",
+	"description": "An SFTP utility plugin for the xyOps workflow automation system.",
+	"author": "Joseph Huckaby <jhuckaby@pixlcore.com>",
+	"homepage": "https://github.com/pixlcore/xyplug-sftp",
+	"license": "MIT",
+	"bin": {
+		"xyplug-sftp": "index.js"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/pixlcore/xyplug-sftp"
+	},
+	"bugs": {
+		"url": "https://github.com/pixlcore/xyplug-sftp/issues"
+	},
+	"keywords": [
+		"xyops",
+		"sftp"
+	],
+	"files": [
+		"index.js",
+		"README.md",
+		"LICENSE.md",
+		"xyops.json"
+	],
+	"engines": {
+		"node": ">=18"
+	},
+	"dependencies": {
+		"ssh2": "1.17.0"
+	},
+	"publishConfig": {
+		"access": "public"
+	}
+}

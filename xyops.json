@@ -1,0 +1,313 @@
+{
+	"type": "xypdf",
+	"description": "xyOps Portable Data Object",
+	"version": "1.0",
+	"items": [
+		{
+			"type": "plugin",
+			"data": {
+				"id": "pmsftpq4v6r8n2xkz",
+				"title": "SFTP Transfer",
+				"enabled": true,
+				"type": "event",
+				"command": "npx -y @pixlcore/xyplug-sftp@1.0.0",
+				"script": "",
+				"kill": "all",
+				"notes": "Upload, download, list, and delete files on SFTP servers.",
+				"icon": "folder-key-network-outline",
+				"params": [
+					{
+						"id": "hostname",
+						"title": "SFTP Hostname",
+						"type": "text",
+						"value": "",
+						"caption": "Remote SFTP hostname or IP address, e.g. `sftp.example.com` or `10.0.0.25`.",
+						"required": true
+					},
+					{
+						"id": "username",
+						"title": "Username",
+						"type": "text",
+						"value": "",
+						"caption": "The SFTP username to connect with. Leave blank to use `SFTP_USER` secret variable."
+					},
+					{
+						"id": "password",
+						"title": "Password",
+						"type": "text",
+						"variant": "password",
+						"value": "",
+						"caption": "Optional SFTP password. For production use, prefer setting `SFTP_PASSWORD` in a xyOps Secret Vault."
+					},
+					{
+						"id": "port",
+						"title": "Port",
+						"type": "text",
+						"variant": "number",
+						"value": 22,
+						"caption": "The SSH TCP port for SFTP. This is usually `22`."
+					},
+					{
+						"id": "private_key_file",
+						"title": "Private Key File",
+						"type": "text",
+						"value": "",
+						"caption": "Optional: If your SSH private key is stored on disk, enter the path to it here. Otherwise, use a secret vault."
+					},
+					{
+						"id": "host_fingerprint",
+						"title": "Host Fingerprint",
+						"type": "text",
+						"value": "",
+						"caption": "Optional host key pin. Accepts `SHA256:...` or MD5 fingerprint text. Recommended for production."
+					},
+					{
+						"id": "connect_timeout_sec",
+						"title": "Connect Timeout (sec)",
+						"type": "text",
+						"variant": "number",
+						"value": 30,
+						"caption": "How long to wait for the SFTP session to connect."
+					},
+					{
+						"id": "verbose",
+						"title": "Verbose Logging",
+						"type": "checkbox",
+						"value": false,
+						"caption": "Log SSH connection details to the job log."
+					},
+					{
+						"id": "tool",
+						"title": "Tool Select",
+						"type": "toolset",
+						"caption": "Select which SFTP operation to perform.",
+						"data": {
+							"tools": [
+								{
+									"id": "uploadFiles",
+									"title": "Upload Files",
+									"description": "Upload job input files or local files to an SFTP server.",
+									"fields": [
+										{
+											"id": "localPath",
+											"title": "Local Path",
+											"type": "text",
+											"value": "",
+											"caption": "The local file or directory to upload from. Leave blank to use the xyOps job temp directory and job input files."
+										},
+										{
+											"id": "filespec",
+											"title": "Filename Pattern",
+											"type": "text",
+											"value": "",
+											"caption": "Optionally filter local files using a glob pattern, e.g. `*.csv` or `*.txt,*.log`."
+										},
+										{
+											"id": "remotePath",
+											"title": "Remote Path",
+											"type": "text",
+											"value": "",
+											"caption": "Remote SFTP directory to upload into. Leave blank to use the SFTP login directory."
+										},
+										{
+											"id": "recursive",
+											"title": "Include Subfolders",
+											"type": "checkbox",
+											"value": false,
+											"caption": "Upload matching files from subdirectories too, preserving their relative paths."
+										}
+									]
+								},
+								{
+									"id": "downloadFiles",
+									"title": "Download Files",
+									"description": "Download SFTP files to disk, optionally attaching them to the job output.",
+									"fields": [
+										{
+											"id": "remotePath",
+											"title": "Remote Path",
+											"type": "text",
+											"value": "",
+											"caption": "Remote SFTP directory to download from. Leave blank to use the SFTP login directory."
+										},
+										{
+											"id": "filespec",
+											"title": "Filename Pattern",
+											"type": "text",
+											"value": "",
+											"caption": "Optionally filter remote files using a glob pattern, e.g. `*.csv` or `*.txt,*.log`."
+										},
+										{
+											"id": "localPath",
+											"title": "Local Path",
+											"type": "text",
+											"value": "",
+											"caption": "Local directory to save downloaded files in. Leave blank to use the xyOps job temp directory."
+										},
+										{
+											"id": "recursive",
+											"title": "Include Subfolders",
+											"type": "checkbox",
+											"value": false,
+											"caption": "Download matching files from subdirectories too, preserving their relative paths."
+										},
+										{
+											"id": "delete",
+											"title": "Delete Files",
+											"type": "checkbox",
+											"value": false,
+											"caption": "Delete each remote SFTP file after it is successfully downloaded."
+										},
+										{
+											"id": "attach",
+											"title": "Attach Files",
+											"type": "checkbox",
+											"value": true,
+											"caption": "Attach downloaded files to the xyOps job output for downstream workflow steps."
+										},
+										{
+											"id": "max",
+											"title": "Maximum Files",
+											"type": "text",
+											"variant": "number",
+											"value": 0,
+											"caption": "Optional limit on how many matched files to download. Use `0` for no limit."
+										},
+										{
+											"id": "sort",
+											"title": "Sort Files",
+											"type": "select",
+											"value": "Path [path], Newest First [newest], Oldest First [oldest], Largest First [largest], Smallest First [smallest]",
+											"caption": "Sort matched files before applying Maximum Files."
+										}
+									]
+								},
+								{
+									"id": "listFiles",
+									"title": "List Files",
+									"description": "List remote SFTP files and return metadata.",
+									"fields": [
+										{
+											"id": "remotePath",
+											"title": "Remote Path",
+											"type": "text",
+											"value": "",
+											"caption": "Remote SFTP directory to list. Leave blank to use the SFTP login directory."
+										},
+										{
+											"id": "filespec",
+											"title": "Filename Pattern",
+											"type": "text",
+											"value": "",
+											"caption": "Optionally filter remote files using a glob pattern, e.g. `*.csv` or `*.txt,*.log`."
+										},
+										{
+											"id": "recursive",
+											"title": "Include Subfolders",
+											"type": "checkbox",
+											"value": false,
+											"caption": "List matching files from subdirectories too."
+										},
+										{
+											"id": "older",
+											"title": "Older Than",
+											"type": "text",
+											"value": "",
+											"caption": "Only include files older than this relative time, e.g. `7 days`, `12 hours`, or `3600`."
+										},
+										{
+											"id": "newer",
+											"title": "Newer Than",
+											"type": "text",
+											"value": "",
+											"caption": "Only include files newer than this relative time, e.g. `24 hours`, `30 minutes`, or `3600`."
+										},
+										{
+											"id": "max",
+											"title": "Maximum Files",
+											"type": "text",
+											"variant": "number",
+											"value": 0,
+											"caption": "Optional limit on how many matched files to return. Use `0` for no limit."
+										},
+										{
+											"id": "sort",
+											"title": "Sort Files",
+											"type": "select",
+											"value": "Path [path], Newest First [newest], Oldest First [oldest], Largest First [largest], Smallest First [smallest]",
+											"caption": "Sort matched files before applying Maximum Files."
+										}
+									]
+								},
+								{
+									"id": "deleteFiles",
+									"title": "Delete Files",
+									"description": "Delete matching files from an SFTP server.",
+									"fields": [
+										{
+											"id": "remotePath",
+											"title": "Remote Path",
+											"type": "text",
+											"value": "",
+											"caption": "Remote SFTP directory to delete from. Leave blank to use the SFTP login directory."
+										},
+										{
+											"id": "filespec",
+											"title": "Filename Pattern",
+											"type": "text",
+											"value": "",
+											"caption": "Optionally filter remote files using a glob pattern, e.g. `*.tmp` or `*.bak,*.old`."
+										},
+										{
+											"id": "recursive",
+											"title": "Include Subfolders",
+											"type": "checkbox",
+											"value": false,
+											"caption": "Delete matching files from subdirectories too."
+										},
+										{
+											"id": "older",
+											"title": "Older Than",
+											"type": "text",
+											"value": "",
+											"caption": "Only delete files older than this relative time, e.g. `30 days`, `12 hours`, or `3600`."
+										},
+										{
+											"id": "newer",
+											"title": "Newer Than",
+											"type": "text",
+											"value": "",
+											"caption": "Only delete files newer than this relative time, e.g. `24 hours`, `30 minutes`, or `3600`."
+										},
+										{
+											"id": "max",
+											"title": "Maximum Files",
+											"type": "text",
+											"variant": "number",
+											"value": 0,
+											"caption": "Optional limit on how many matched files to delete. Use `0` for no limit."
+										},
+										{
+											"id": "sort",
+											"title": "Sort Files",
+											"type": "select",
+											"value": "Oldest First [oldest], Newest First [newest], Path [path], Largest First [largest], Smallest First [smallest]",
+											"caption": "Sort matched files before applying Maximum Files."
+										},
+										{
+											"id": "dry",
+											"title": "Dry Run",
+											"type": "checkbox",
+											"value": true,
+											"caption": "Preview matched files without deleting anything."
+										}
+									]
+								}
+							]
+						}
+					}
+				]
+			}
+		}
+	]
+}
