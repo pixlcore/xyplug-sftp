@@ -1,6 +1,6 @@
 {
 	"name": "@pixlcore/xyplug-sftp",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"description": "An SFTP utility plugin for the xyOps workflow automation system.",
 	"author": "Joseph Huckaby <jhuckaby@pixlcore.com>",
 	"homepage": "https://github.com/pixlcore/xyplug-sftp",
