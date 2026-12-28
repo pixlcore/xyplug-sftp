@@ -115,6 +115,13 @@
 											"type": "checkbox",
 											"value": false,
 											"caption": "Upload matching files from subdirectories too, preserving their relative paths."
+										},
+										{
+											"id": "atomic",
+											"title": "Atomic Transfer",
+											"type": "checkbox",
+											"value": false,
+											"caption": "Upload to a `.part` temporary file and rename it to the final remote name only after the transfer completes."
 										}
 									]
 								},
@@ -164,6 +171,13 @@
 											"type": "checkbox",
 											"value": true,
 											"caption": "Attach downloaded files to the xyOps job output for downstream workflow steps."
+										},
+										{
+											"id": "atomic",
+											"title": "Atomic Transfer",
+											"type": "checkbox",
+											"value": false,
+											"caption": "Download to a `.part` temporary file and rename it locally only after the transfer completes."
 										},
 										{
 											"id": "max",

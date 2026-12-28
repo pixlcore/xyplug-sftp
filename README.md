@@ -15,6 +15,7 @@ An SFTP event plugin for the [xyOps Workflow Automation System](https://xyops.io
 - Optionally attaches downloaded files to the xyOps job output.
 - Supports filename glob filters, recursive folder traversal, max file limits, sorting, and age filters.
 - Includes a dry run option for deletes.
+- Optional atomic transfers use a `.part` temporary file, renamed only after upload or download completes.
 
 ## Requirements
 
@@ -99,6 +100,7 @@ If you want to upload from a specific path on the server running the job, set `L
 | `Filename Pattern` | No | Optional glob to limit which local files are uploaded. |
 | `Remote Path` | No | Remote SFTP directory to upload into. Leave blank for the login directory. |
 | `Include Subfolders` | No | Upload matching files from subdirectories too, preserving relative paths. |
+| `Atomic Transfer` | No | Upload as `<remote-name>.part`, then rename to the final name after completion. |
 
 Output:
 
@@ -120,6 +122,7 @@ By default, if you leave `Local Path` blank, files are downloaded into the job t
 | `Include Subfolders` | No | Download matching files from subdirectories too, preserving relative paths. |
 | `Delete Files` | No | Delete each remote file after successful download. |
 | `Attach Files` | No | Attach downloaded files to the xyOps job output. Enabled by default. |
+| `Atomic Transfer` | No | Download as `<local-name>.part`, then rename locally after completion. |
 | `Maximum Files` | No | Limit how many files are downloaded. `0` means no limit. |
 | `Sort Files` | No | Sort before downloading: `path`, `newest`, `oldest`, `largest`, or `smallest`. |
 

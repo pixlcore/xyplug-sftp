@@ -76,6 +76,7 @@ const app = {
 		const localPath = this.params.localPath || './';
 		const remotePath = normalizeRemotePath(this.params.remotePath || '');
 		const recursive = toBool(this.params.recursive, false);
+		const atomic = toBool(this.params.atomic, false);
 		const matcher = makeGlobMatcher(this.params.filespec || '*');
 		const files = await listLocalFiles(localPath, recursive, matcher);
 		
@@ -92,11 +93,19 @@ const app = {
 		
 		for (const file of files) {
 			const remoteFile = joinRemotePath(remotePath, file.relative);
+			const transferFile = atomic ? remoteFile + '.part' : remoteFile;
 			const remoteDir = PosixPath.dirname(remoteFile);
 			
 			this.setProgressLabel(`Uploading ${file.relative}`);
 			if (remoteDir && (remoteDir !== '.')) await this.ensureRemoteDir(remoteDir);
-			await this.fastPut(file.path, remoteFile, file.size, file.relative);
+			try {
+				await this.fastPut(file.path, transferFile, file.size, file.relative);
+				if (atomic) await this.renameRemote(transferFile, remoteFile);
+			}
+			catch (err) {
+				if (atomic) await this.unlink(transferFile).catch(() => {});
+				throw err;
+			}
 			
 			uploaded.push({
 				localPath: file.path,
@@ -117,6 +126,7 @@ const app = {
 		const remotePath = normalizeRemotePath(this.params.remotePath || '');
 		const localPath = Path.resolve(this.params.localPath || './');
 		const recursive = toBool(this.params.recursive, false);
+		const atomic = toBool(this.params.atomic, false);
 		const matcher = makeGlobMatcher(this.params.filespec || '*');
 		const files = await this.selectRemoteFiles(remotePath, recursive, matcher);
 		const downloaded = [];
@@ -128,10 +138,18 @@ const app = {
 		for (const file of files) {
 			const relPath = sanitizeRelativePath(recursive ? file.relative : file.name);
 			const localFile = Path.resolve(localPath, fromPosixPath(relPath));
+			const transferFile = atomic ? localFile + '.part' : localFile;
 			
 			this.setProgressLabel(`Downloading ${relPath}`);
 			await ensureLocalDir(Path.dirname(localFile));
-			await this.fastGet(file.path, localFile, file.size, relPath);
+			try {
+				await this.fastGet(file.path, transferFile, file.size, relPath);
+				if (atomic) await fs.promises.rename(transferFile, localFile);
+			}
+			catch (err) {
+				if (atomic) await fs.promises.unlink(transferFile).catch(() => {});
+				throw err;
+			}
 			
 			if (toBool(this.params.delete, false)) {
 				await this.unlink(file.path);
@@ -271,6 +289,10 @@ const app = {
 			}, (err) => err ? reject(err) : resolve());
 		});
 		this.finishTransferProgress(size || lastTransferred || 0);
+	},
+	
+	async renameRemote(oldPath, newPath) {
+		return callSftp(this.sftp, 'rename', oldPath, newPath);
 	},
 	
 	async fastGet(remotePath, localPath, size, label) {
