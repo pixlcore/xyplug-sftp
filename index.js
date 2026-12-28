@@ -7,7 +7,7 @@
 const fs = require('fs');
 const Path = require('path');
 const PosixPath = require('path').posix;
-const { createHash } = require('crypto');
+const { createHash, randomBytes } = require('crypto');
 const { Client } = require('ssh2');
 
 const app = {
@@ -93,7 +93,9 @@ const app = {
 		
 		for (const file of files) {
 			const remoteFile = joinRemotePath(remotePath, file.relative);
-			const transferFile = atomic ? remoteFile + '.part' : remoteFile;
+			
+			// Keep temporary uploads beside the destination, with a separate name for every transfer.
+			const transferFile = atomic ? remoteFile + '.' + randomBytes(6).toString('hex') + '.part' : remoteFile;
 			const remoteDir = PosixPath.dirname(remoteFile);
 			
 			this.setProgressLabel(`Uploading ${file.relative}`);
@@ -138,7 +140,9 @@ const app = {
 		for (const file of files) {
 			const relPath = sanitizeRelativePath(recursive ? file.relative : file.name);
 			const localFile = Path.resolve(localPath, fromPosixPath(relPath));
-			const transferFile = atomic ? localFile + '.part' : localFile;
+			
+			// A unique name keeps existing .part files and concurrent downloads separate.
+			const transferFile = atomic ? localFile + '.' + randomBytes(6).toString('hex') + '.part' : localFile;
 			
 			this.setProgressLabel(`Downloading ${relPath}`);
 			await ensureLocalDir(Path.dirname(localFile));
@@ -292,7 +296,24 @@ const app = {
 	},
 	
 	async renameRemote(oldPath, newPath) {
-		return callSftp(this.sftp, 'rename', oldPath, newPath);
+		// POSIX rename can atomically replace an existing destination without deleting it first.
+		try {
+			return await callSftp(this.sftp, 'ext_openssh_rename', oldPath, newPath);
+		}
+		catch (err) {
+			// ssh2 throws when the extension is not advertised. A server may also reject it
+			// with SSH_FX_OP_UNSUPPORTED (8). Preserve all other errors without retrying.
+			if ((err.code !== 8) && (err.message !== 'Server does not support this extended request')) throw err;
+		}
+		
+		// Standard SFTP rename still supports new filenames on servers without the extension.
+		// Never unlink the destination to work around its restriction on existing files.
+		try {
+			return await callSftp(this.sftp, 'rename', oldPath, newPath);
+		}
+		catch (err) {
+			throw new Error(`Failed to rename temporary upload to '${newPath}': ${err.message}. This server does not support POSIX rename; standard SFTP rename cannot replace an existing file.`);
+		}
 	},
 	
 	async fastGet(remotePath, localPath, size, label) {

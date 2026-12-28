@@ -28,6 +28,9 @@
 	"engines": {
 		"node": ">=18"
 	},
+	"scripts": {
+		"test": "node --test test/*.js"
+	},
 	"dependencies": {
 		"ssh2": "1.17.0"
 	},
