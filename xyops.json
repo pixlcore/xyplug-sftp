@@ -11,7 +11,7 @@
 				"title": "SFTP Transfer",
 				"enabled": true,
 				"type": "event",
-				"command": "npx -y @pixlcore/xyplug-sftp@1.0.2",
+				"command": "npx -y @pixlcore/xyplug-sftp@1.0.3",
 				"script": "",
 				"kill": "all",
 				"notes": "Upload, download, list, and delete files on SFTP servers.",
